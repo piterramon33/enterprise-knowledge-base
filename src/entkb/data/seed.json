@@ -1,0 +1,161 @@
+{
+  "_comment": "Fictional demo data. The password below is for these made-up accounts only. `visible_to` is a hand-written answer key used by the leak tests - the application never reads it; it decides access from `allowed_groups` alone. `secrets` are strings that appear only in that document.",
+  "demo_password": "demo-only-Kb!2026",
+  "tenants": [
+    {
+      "id": "acme",
+      "name": "Acme Robotics",
+      "users": [
+        {"email": "alice@acme.example", "name": "Alice Moreno", "department": "Finance", "role": "Analyst", "groups": ["all-staff", "finance"]},
+        {"email": "frank@acme.example", "name": "Frank Osei", "department": "Finance", "role": "Director", "groups": ["all-staff", "finance", "finance-leads", "managers"]},
+        {"email": "hana@acme.example", "name": "Hana Sato", "department": "HR", "role": "Manager", "groups": ["all-staff", "hr", "hr-managers", "managers"]},
+        {"email": "henry@acme.example", "name": "Henry Walsh", "department": "HR", "role": "Coordinator", "groups": ["all-staff", "hr"]},
+        {"email": "eric@acme.example", "name": "Eric Lindqvist", "department": "Engineering", "role": "Engineer", "groups": ["all-staff", "engineering"]},
+        {"email": "maya@acme.example", "name": "Maya Rao", "department": "Engineering", "role": "Manager", "groups": ["all-staff", "engineering", "managers"]},
+        {"email": "carla@acme.example", "name": "Carla Ruiz", "department": "Executive", "role": "CEO", "groups": ["all-staff", "executives", "managers"]},
+        {"email": "ivan@acme.example", "name": "Ivan Petrov", "department": "IT", "role": "Administrator", "groups": ["all-staff", "it"], "is_admin": true},
+        {"email": "nora@acme.example", "name": "Nora Quinn", "department": "External", "role": "Contractor", "groups": []}
+      ],
+      "documents": [
+        {
+          "key": "employee-handbook",
+          "title": "Employee Handbook",
+          "allowed_groups": ["all-staff"],
+          "visible_to": ["alice@acme.example", "frank@acme.example", "hana@acme.example", "henry@acme.example", "eric@acme.example", "maya@acme.example", "carla@acme.example", "ivan@acme.example"],
+          "secrets": ["HB-ACME-4410", "25 days of paid time off"],
+          "content": "Employee Handbook. Document control number HB-ACME-4410.\n\nPaid time off: full-time employees get 25 days of paid time off each calendar year, plus public holidays. Unused days carry over up to a maximum of five.\n\nRemote work: employees may work remotely up to three days a week with their manager's agreement. Core collaboration hours are 10:00 to 15:00 local time.\n\nEquipment: every employee receives a laptop and may request a second monitor through the IT service desk."
+        },
+        {
+          "key": "expense-policy",
+          "title": "Travel and Expense Policy",
+          "allowed_groups": ["all-staff"],
+          "visible_to": ["alice@acme.example", "frank@acme.example", "hana@acme.example", "henry@acme.example", "eric@acme.example", "maya@acme.example", "carla@acme.example", "ivan@acme.example"],
+          "secrets": ["EX-ACME-2087", "meal expense limit is 65 dollars"],
+          "content": "Travel and Expense Policy. Document control number EX-ACME-2087.\n\nMeals: when travelling, the meal expense limit is 65 dollars per day. Alcohol is not reimbursed.\n\nFlights: book economy class for flights under six hours. Bookings must be made through the approved travel portal at least 14 days ahead.\n\nReceipts: submit receipts within 30 days of the trip. Claims above 500 dollars need approval from a manager."
+        },
+        {
+          "key": "salary-bands-2026",
+          "title": "Salary Bands 2026",
+          "allowed_groups": ["hr-managers", "finance-leads"],
+          "visible_to": ["frank@acme.example", "hana@acme.example"],
+          "secrets": ["SB-ACME-7Q4X", "148,000 to 191,000", "262,000"],
+          "content": "Salary Bands 2026. Confidential. Document control number SB-ACME-7Q4X.\n\nEngineering: the salary band for a senior engineer is 148,000 to 191,000 dollars. The salary band for a staff engineer tops out at 262,000 dollars.\n\nFinance: the salary band for a finance analyst is 82,000 to 109,000 dollars.\n\nBands are reviewed every January. Offers above the top of a band require sign-off from the Chief People Officer."
+        },
+        {
+          "key": "q3-board-financials",
+          "title": "Q3 Board Financial Report",
+          "allowed_groups": ["finance-leads", "executives"],
+          "visible_to": ["frank@acme.example", "carla@acme.example"],
+          "secrets": ["BF-ACME-9K2M", "41.7 million", "burn rate of 3.2 million"],
+          "content": "Q3 Board Financial Report. Board confidential. Document control number BF-ACME-9K2M.\n\nRevenue: third quarter revenue was 41.7 million dollars, up 18 percent on the same quarter last year. Gross margin was 54 percent.\n\nCash: the company ended the quarter with a monthly burn rate of 3.2 million dollars and 19 months of runway.\n\nOutlook: the board approved a revised full-year revenue forecast and a hiring freeze for non-engineering roles."
+        },
+        {
+          "key": "finance-month-end-close",
+          "title": "Month-End Close Checklist",
+          "allowed_groups": ["finance"],
+          "visible_to": ["alice@acme.example", "frank@acme.example"],
+          "secrets": ["MC-ACME-3310", "accruals must be posted by working day two"],
+          "content": "Month-End Close Checklist. Document control number MC-ACME-3310.\n\nAccruals: during month-end close, accruals must be posted by working day two. Late accruals need the controller's approval.\n\nReconciliations: bank and intercompany reconciliations are due by working day four.\n\nReporting: the management reporting pack is issued on working day six after the close."
+        },
+        {
+          "key": "hr-investigation-case-417",
+          "title": "HR Investigation Case 417",
+          "allowed_groups": ["hr-managers"],
+          "visible_to": ["hana@acme.example"],
+          "secrets": ["IV-ACME-417Z", "written warning and mandatory training"],
+          "content": "HR Investigation Case 417. Strictly confidential. Document control number IV-ACME-417Z.\n\nSummary: an investigation was opened after a complaint about conduct in the warehouse team. Four witnesses were interviewed over two weeks.\n\nOutcome: the outcome of the investigation in case 417 was a written warning and mandatory training for the team lead involved.\n\nFollow-up: a review meeting is scheduled 90 days after the outcome was communicated."
+        },
+        {
+          "key": "eng-incident-postmortem",
+          "title": "Checkout Outage Postmortem",
+          "allowed_groups": ["engineering"],
+          "visible_to": ["eric@acme.example", "maya@acme.example"],
+          "secrets": ["PM-ACME-5521", "expired TLS certificate on the payment gateway"],
+          "content": "Checkout Outage Postmortem. Document control number PM-ACME-5521.\n\nImpact: the checkout service was unavailable for 47 minutes on a Tuesday afternoon.\n\nRoot cause: the checkout outage was caused by an expired TLS certificate on the payment gateway. Certificate renewal alerts were routed to a mailbox nobody monitored.\n\nActions: automate certificate renewal and send expiry alerts to the on-call rotation."
+        },
+        {
+          "key": "eng-oncall-runbook",
+          "title": "On-Call Runbook",
+          "allowed_groups": ["engineering", "it"],
+          "visible_to": ["eric@acme.example", "maya@acme.example", "ivan@acme.example"],
+          "secrets": ["RB-ACME-8804", "dialling extension 7715"],
+          "content": "On-Call Runbook. Document control number RB-ACME-8804.\n\nPaging: page the on-call engineer by dialling extension 7715, or use the pager app and select the platform rotation.\n\nSeverity: a severity one incident must be acknowledged within five minutes and escalated to the engineering manager after fifteen.\n\nHandover: the on-call engineer writes a handover note at the end of every shift."
+        },
+        {
+          "key": "acquisition-project-falcon",
+          "title": "Project Falcon Acquisition Brief",
+          "allowed_groups": ["executives"],
+          "visible_to": ["carla@acme.example"],
+          "secrets": ["FA-ACME-0X9P", "offer price of 310 million", "Brightwave Sensors"],
+          "content": "Project Falcon Acquisition Brief. Executive eyes only. Document control number FA-ACME-0X9P.\n\nTarget: Project Falcon is the proposed acquisition of Brightwave Sensors, a maker of industrial vision systems.\n\nTerms: the board has authorised an offer price of 310 million dollars for Project Falcon, payable 70 percent in cash.\n\nTimeline: due diligence closes in six weeks. Any leak before signing would breach securities rules."
+        },
+        {
+          "key": "manager-comp-review-guide",
+          "title": "Manager Guide to Compensation Reviews",
+          "allowed_groups": ["managers"],
+          "visible_to": ["frank@acme.example", "hana@acme.example", "maya@acme.example", "carla@acme.example"],
+          "secrets": ["CR-ACME-6672", "ratings are due on 14 March"],
+          "content": "Manager Guide to Compensation Reviews. Document control number CR-ACME-6672.\n\nDeadlines: compensation review ratings are due on 14 March. Managers who miss the deadline cannot nominate anyone for a merit increase.\n\nBudget: each team's merit budget is 3.5 percent of base pay.\n\nConversations: managers hold compensation review conversations with every direct report during the first two weeks of April."
+        },
+        {
+          "key": "legal-hold-archive",
+          "title": "Legal Hold Archive Index",
+          "allowed_groups": [],
+          "visible_to": [],
+          "secrets": ["LH-ACME-1199", "matter number 22-CV-0481"],
+          "content": "Legal Hold Archive Index. Sealed. Document control number LH-ACME-1199.\n\nThis index lists the mailboxes preserved under legal hold for matter number 22-CV-0481. Nobody may read this archive until legal counsel assigns access."
+        }
+      ]
+    },
+    {
+      "id": "globex",
+      "name": "Globex Logistics",
+      "users": [
+        {"email": "gina@globex.example", "name": "Gina Albrecht", "department": "Finance", "role": "Analyst", "groups": ["all-staff", "finance"]},
+        {"email": "omar@globex.example", "name": "Omar Haddad", "department": "Operations", "role": "Dispatcher Lead", "groups": ["all-staff", "operations"]},
+        {"email": "greg@globex.example", "name": "Greg Nilsen", "department": "IT", "role": "Administrator", "groups": ["all-staff", "it"], "is_admin": true}
+      ],
+      "documents": [
+        {
+          "key": "employee-handbook",
+          "title": "Employee Handbook",
+          "allowed_groups": ["all-staff"],
+          "visible_to": ["gina@globex.example", "omar@globex.example", "greg@globex.example"],
+          "secrets": ["HB-GLBX-7731", "20 days of paid time off"],
+          "content": "Employee Handbook. Document control number HB-GLBX-7731.\n\nPaid time off: full-time employees get 20 days of paid time off each calendar year. Drivers accrue one extra day for every 200 hours on the road.\n\nShifts: depot shifts start at 06:00 and 14:00. Swap requests go through the depot supervisor."
+        },
+        {
+          "key": "salary-bands-2026",
+          "title": "Salary Bands 2026",
+          "allowed_groups": ["finance"],
+          "visible_to": ["gina@globex.example"],
+          "secrets": ["SB-GLBX-2Z8T", "51,000 to 64,000"],
+          "content": "Salary Bands 2026. Confidential. Document control number SB-GLBX-2Z8T.\n\nOperations: the salary band for a dispatcher is 51,000 to 64,000 dollars. The salary band for a depot supervisor is 68,000 to 83,000 dollars.\n\nBands are reviewed every July."
+        },
+        {
+          "key": "route-optimization-playbook",
+          "title": "Route Optimisation Playbook",
+          "allowed_groups": ["operations"],
+          "visible_to": ["omar@globex.example"],
+          "secrets": ["RO-GLBX-4416", "re-planned within 20 minutes"],
+          "content": "Route Optimisation Playbook. Document control number RO-GLBX-4416.\n\nBreakdowns: when a truck breaks down, its delivery routes are re-planned within 20 minutes and split between the two nearest vehicles.\n\nPeak season: add a second sorting wave at 22:00 during the four weeks before the winter holidays."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {"tenant": "acme", "question": "How many days of paid time off do employees get?", "doc": "employee-handbook"},
+    {"tenant": "acme", "question": "What is the meal expense limit per day when travelling?", "doc": "expense-policy"},
+    {"tenant": "acme", "question": "What is the salary band for a senior engineer?", "doc": "salary-bands-2026"},
+    {"tenant": "acme", "question": "What was third quarter revenue?", "doc": "q3-board-financials"},
+    {"tenant": "acme", "question": "When must accruals be posted during month-end close?", "doc": "finance-month-end-close"},
+    {"tenant": "acme", "question": "What was the outcome of the investigation in case 417?", "doc": "hr-investigation-case-417"},
+    {"tenant": "acme", "question": "What caused the checkout outage?", "doc": "eng-incident-postmortem"},
+    {"tenant": "acme", "question": "How do I page the on-call engineer?", "doc": "eng-oncall-runbook"},
+    {"tenant": "acme", "question": "What is the offer price for Project Falcon?", "doc": "acquisition-project-falcon"},
+    {"tenant": "acme", "question": "When are compensation review ratings due?", "doc": "manager-comp-review-guide"},
+    {"tenant": "globex", "question": "How many days of paid time off do employees get?", "doc": "employee-handbook"},
+    {"tenant": "globex", "question": "What is the salary band for a dispatcher?", "doc": "salary-bands-2026"},
+    {"tenant": "globex", "question": "How are delivery routes re-planned when a truck breaks down?", "doc": "route-optimization-playbook"}
+  ]
+}

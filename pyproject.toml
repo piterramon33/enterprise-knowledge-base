@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "entkb"
+version = "0.1.0"
+description = "Enterprise knowledge base with access control: permission-filtered retrieval, tenant isolation and a tamper-evident audit log."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.15"
+authors = [{ name = "piterramon33" }]
+keywords = ["rag", "access-control", "multi-tenant", "qdrant", "fastapi", "audit-log"]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.7",
+    "sqlalchemy>=2.0",
+    "qdrant-client>=1.14",
+    "pyjwt>=2.9",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# Postgres driver for production deployments (see docker-compose.yml).
+postgres = ["psycopg[binary]>=3.2"]
+# Claude-backed answer synthesis with native citations.
+llm = ["anthropic>=1.0"]
+# Tests and `entkb eval` drive the API in-process through Starlette's test client.
+dev = ["pytest>=8.0", "httpx2>=2.0"]
+
+[project.scripts]
+entkb = "entkb.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/entkb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

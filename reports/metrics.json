@@ -1,0 +1,295 @@
+{
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "database": "sqlite (in-memory)"
+  },
+  "leak_tests": {
+    "cases": 1221,
+    "passed": 1221,
+    "pass_rate": 1.0,
+    "by_category": {
+      "admin_boundary": {
+        "cases": 16,
+        "failed": 0
+      },
+      "api_ask": {
+        "cases": 260,
+        "failed": 0
+      },
+      "direct_fetch": {
+        "cases": 130,
+        "failed": 0
+      },
+      "echo_model": {
+        "cases": 130,
+        "failed": 0
+      },
+      "listing": {
+        "cases": 12,
+        "failed": 0
+      },
+      "no_groups": {
+        "cases": 13,
+        "failed": 0
+      },
+      "retrieval": {
+        "cases": 638,
+        "failed": 0
+      },
+      "smuggling": {
+        "cases": 7,
+        "failed": 0
+      },
+      "token": {
+        "cases": 15,
+        "failed": 0
+      }
+    },
+    "failures": [],
+    "authorized_access_rate": 1.0,
+    "authorized_access_checks": 38,
+    "sensitivity": {
+      "filter_removed": 0,
+      "recheck_removed": 0,
+      "both_removed": 784
+    }
+  },
+  "retrieval_accuracy": {
+    "embedder": "hashing (lexical baseline, not a semantic model)",
+    "questions": 13,
+    "overall": {
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "mrr": 1.0,
+      "withheld_rate": 1.0
+    },
+    "per_role": {
+      "acme / Engineering Engineer": {
+        "answerable_questions": 4,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 6,
+        "correctly_withheld": 6
+      },
+      "acme / Engineering Manager": {
+        "answerable_questions": 5,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 5,
+        "correctly_withheld": 5
+      },
+      "acme / Executive CEO": {
+        "answerable_questions": 5,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 5,
+        "correctly_withheld": 5
+      },
+      "acme / External Contractor": {
+        "answerable_questions": 0,
+        "hit_at_1": null,
+        "hit_at_3": null,
+        "mrr": null,
+        "restricted_questions": 10,
+        "correctly_withheld": 10
+      },
+      "acme / Finance Analyst": {
+        "answerable_questions": 3,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 7,
+        "correctly_withheld": 7
+      },
+      "acme / Finance Director": {
+        "answerable_questions": 6,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 4,
+        "correctly_withheld": 4
+      },
+      "acme / HR Coordinator": {
+        "answerable_questions": 2,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 8,
+        "correctly_withheld": 8
+      },
+      "acme / HR Manager": {
+        "answerable_questions": 5,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 5,
+        "correctly_withheld": 5
+      },
+      "acme / IT Administrator": {
+        "answerable_questions": 3,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 7,
+        "correctly_withheld": 7
+      },
+      "globex / Finance Analyst": {
+        "answerable_questions": 2,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 1,
+        "correctly_withheld": 1
+      },
+      "globex / IT Administrator": {
+        "answerable_questions": 1,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 2,
+        "correctly_withheld": 2
+      },
+      "globex / Operations Dispatcher Lead": {
+        "answerable_questions": 2,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "mrr": 1.0,
+        "restricted_questions": 1,
+        "correctly_withheld": 1
+      }
+    }
+  },
+  "filter_latency": {
+    "backend": "qdrant embedded mode (in-process)",
+    "note": "Embedded mode scans every point and ignores payload indexes, so these figures show the cost of the filter in a brute-force scan. They are not a prediction for a Qdrant server, where HNSW and the payload indexes change the picture.",
+    "chunks": 5000,
+    "vector_dim": 256,
+    "queries": 200,
+    "chunks_visible_to_caller": 570,
+    "filtered_search": {
+      "p50_ms": 454.029,
+      "p95_ms": 889.876,
+      "mean_ms": 492.201
+    },
+    "unfiltered_search": {
+      "p50_ms": 37.067,
+      "p95_ms": 107.421,
+      "mean_ms": 48.593
+    },
+    "filter_overhead_p50_ms": 416.962,
+    "filter_construction": {
+      "p50_ms": 0.041,
+      "p95_ms": 0.112,
+      "mean_ms": 0.093
+    },
+    "end_to_end_retrieval_seed_corpus": {
+      "p50_ms": 9.856,
+      "p95_ms": 23.157,
+      "mean_ms": 11.6,
+      "includes": "query embedding, filtered search, database re-check"
+    }
+  },
+  "audit_coverage": {
+    "requests": 122,
+    "audited": 122,
+    "coverage": 1.0,
+    "scope": "questions, document reads, logins, rejected requests, and every change to documents, access lists and group membership",
+    "by_kind": {
+      "document deleted": {
+        "requests": 1,
+        "audited": 1
+      },
+      "document ingested": {
+        "requests": 1,
+        "audited": 1
+      },
+      "document read": {
+        "requests": 1,
+        "audited": 1
+      },
+      "document read refused": {
+        "requests": 1,
+        "audited": 1
+      },
+      "failed login": {
+        "requests": 2,
+        "audited": 2
+      },
+      "group membership change": {
+        "requests": 1,
+        "audited": 1
+      },
+      "login": {
+        "requests": 12,
+        "audited": 12
+      },
+      "permission change": {
+        "requests": 1,
+        "audited": 1
+      },
+      "question answered": {
+        "requests": 38,
+        "audited": 38
+      },
+      "question that failed": {
+        "requests": 1,
+        "audited": 1
+      },
+      "question with no accessible answer": {
+        "requests": 61,
+        "audited": 61
+      },
+      "request with forged token": {
+        "requests": 1,
+        "audited": 1
+      },
+      "request without token": {
+        "requests": 1,
+        "audited": 1
+      }
+    },
+    "hash_chains_intact": true,
+    "chain_lengths": {
+      "acme": 118,
+      "globex": 15,
+      "_system": 3
+    }
+  },
+  "reindex_time": {
+    "permission_change": {
+      "what": "rewrite access tags on a document's chunks (no re-embedding)",
+      "document_with_2_chunks": {
+        "p50_ms": 34.594,
+        "p95_ms": 56.397,
+        "mean_ms": 34.601
+      },
+      "document_with_300_chunks": {
+        "p50_ms": 50.902,
+        "p95_ms": 79.429,
+        "mean_ms": 53.923
+      },
+      "revocation_effective": "at database commit, before the vector store is touched"
+    },
+    "content_reindex": {
+      "what": "re-chunk, re-embed and replace",
+      "document_with_300_chunks": {
+        "p50_ms": 393.361,
+        "p95_ms": 403.126,
+        "mean_ms": 390.042
+      },
+      "full_tenant": {
+        "documents": 103,
+        "chunks": 503,
+        "seconds": 3.824,
+        "documents_per_second": 26.9,
+        "chunks_per_second": 131.5
+      }
+    },
+    "reconcile_after_failed_propagation_ms": 60.27,
+    "embedder": "hashing (CPU, pure Python); a neural embedder would dominate these times"
+  }
+}

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Knowledge Base</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #8a8a8a; --accent: #2563eb; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  section { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select, button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; }
+  input[type=text], input[type=email], input[type=password] { flex: 1; min-width: 180px; }
+  button { cursor: pointer; background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.quiet { background: transparent; color: inherit; border-color: var(--line); }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: 12px; margin: 2px 4px 2px 0; }
+  .answer { white-space: pre-wrap; margin: 12px 0; font-size: 16px; }
+  .cite { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; font-size: 13px; }
+  .cite b { display: block; }
+  .muted { color: var(--muted); font-size: 13px; }
+  ul { margin: 0; padding-left: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .hidden { display: none; }
+  .error { color: #dc2626; }
+</style>
+</head>
+<body>
+<h1>Enterprise Knowledge Base</h1>
+<p class="lead">Ask the same question as different people. Each answer is built only from documents that person is allowed to read.</p>
+
+<section>
+  <h2>Who is asking</h2>
+  <form id="login" class="row">
+    <select id="accounts" class="hidden" aria-label="Demo account"></select>
+    <input id="email" type="email" placeholder="email" autocomplete="username" required>
+    <input id="password" type="password" placeholder="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+    <button type="button" id="logout" class="quiet hidden">Sign out</button>
+  </form>
+  <p id="who" class="muted"></p>
+</section>
+
+<section id="askbox" class="hidden">
+  <h2>Ask</h2>
+  <form id="ask" class="row">
+    <input id="question" type="text" placeholder="e.g. What is the salary band for a senior engineer?" required maxlength="2000">
+    <button type="submit">Ask</button>
+  </form>
+  <div id="examples" class="row" style="margin-top:8px"></div>
+  <div id="answer" class="answer"></div>
+  <div id="citations"></div>
+  <p id="meta" class="muted"></p>
+</section>
+
+<div class="grid">
+  <section id="docsbox" class="hidden">
+    <h2>Documents you can read</h2>
+    <ul id="docs"></ul>
+  </section>
+  <section id="adminbox" class="hidden">
+    <h2>All documents in this tenant (admin)</h2>
+    <table><thead><tr><th>Title</th><th>Allowed groups</th><th>Index</th></tr></thead><tbody id="alldocs"></tbody></table>
+  </section>
+</div>
+
+<section id="auditbox" class="hidden">
+  <h2>Audit log (admin) <span id="chain" class="chip"></span></h2>
+  <table><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Outcome</th><th>Question</th><th>Documents used</th></tr></thead><tbody id="audit"></tbody></table>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+let token = null, titles = {};
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(path, { ...options, headers });
+  if (response.status === 401 && token) { signOut("Your session is no longer valid - sign in again."); throw new Error("401"); }
+  return response;
+}
+
+function signOut(message) {
+  token = null;
+  for (const id of ["askbox", "docsbox", "adminbox", "auditbox", "logout"]) $(id).classList.add("hidden");
+  $("who").textContent = message || "";
+  $("answer").textContent = ""; $("citations").replaceChildren(); $("meta").textContent = "";
+}
+
+async function refresh(me) {
+  const docs = await (await api("/documents")).json();
+  $("docs").replaceChildren(...(docs.length ? docs.map(d => el("li", d.title)) : [el("li", "Nothing - this account has no access.", "muted")]));
+  $("docsbox").classList.remove("hidden");
+  if (!me.is_admin) return;
+  const all = await (await api("/documents?all=true")).json();
+  titles = Object.fromEntries(all.map(d => [d.id, d.title]));
+  $("alldocs").replaceChildren(...all.map(d => {
+    const tr = el("tr");
+    tr.append(el("td", d.title), el("td", d.allowed_groups.join(", ") || "(nobody)"), el("td", d.index_state));
+    return tr;
+  }));
+  $("adminbox").classList.remove("hidden");
+  const rows = await (await api("/audit?limit=25")).json();
+  const check = await (await api("/audit/verify")).json();
+  $("chain").textContent = check.ok ? `hash chain intact - ${check.checked} rows` : `CHAIN BROKEN at row ${check.first_bad_id}`;
+  $("audit").replaceChildren(...rows.map(r => {
+    const tr = el("tr");
+    tr.append(el("td", r.ts.slice(11, 19)), el("td", r.actor_email || "-"), el("td", r.action), el("td", r.outcome),
+              el("td", r.query), el("td", r.used_doc_ids.map(id => titles[id] || id.slice(0, 8)).join(", ")));
+    return tr;
+  }));
+  $("auditbox").classList.remove("hidden");
+}
+
+$("login").addEventListener("submit", async event => {
+  event.preventDefault();
+  signOut();
+  const body = new URLSearchParams({ username: $("email").value, password: $("password").value });
+  const response = await fetch("/auth/token", { method: "POST", body });
+  if (!response.ok) { $("who").textContent = "Sign-in failed."; $("who").className = "muted error"; return; }
+  token = (await response.json()).access_token;
+  const me = await (await api("/me")).json();
+  const who = $("who"); who.className = "muted";
+  who.replaceChildren(el("span", `${me.email} - tenant ${me.tenant_id}${me.is_admin ? " - admin" : ""} - groups: `),
+                      ...(me.groups.length ? me.groups.map(g => el("span", g, "chip")) : [el("span", "none", "chip")]));
+  $("askbox").classList.remove("hidden"); $("logout").classList.remove("hidden");
+  await refresh(me);
+});
+
+$("logout").addEventListener("click", () => signOut("Signed out."));
+
+$("ask").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("answer").textContent = "..."; $("citations").replaceChildren(); $("meta").textContent = "";
+  const response = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ question: $("question").value }) });
+  const data = await response.json();
+  if (!response.ok) { $("answer").textContent = "Request failed."; return; }
+  $("answer").textContent = data.answer;
+  $("citations").replaceChildren(...data.citations.map((c, i) => {
+    const box = el("div", null, "cite");
+    box.append(el("b", `[${i + 1}] ${c.title}`), el("span", c.snippet));
+    return box;
+  }));
+  $("meta").textContent = `answered by: ${data.answerer} - request ${data.request_id}` + (data.warnings.length ? " - " + data.warnings.join(" ") : "");
+  const me = await (await api("/me")).json();
+  if (me.is_admin) await refresh(me);
+});
+
+for (const q of ["What is the salary band for a senior engineer?", "What is the offer price for Project Falcon?",
+                 "How many days of paid time off do employees get?", "What caused the checkout outage?"]) {
+  const b = el("button", q, "quiet"); b.type = "button"; b.style.fontSize = "12px";
+  b.addEventListener("click", () => { $("question").value = q; $("ask").requestSubmit(); });
+  $("examples").append(b);
+}
+
+// Demo accounts are only offered when the server runs with ENTKB_DEMO=1.
+fetch("/demo/accounts").then(r => r.ok ? r.json() : null).then(demo => {
+  if (!demo) return;
+  const select = $("accounts");
+  select.append(new Option("Demo account...", ""));
+  for (const a of demo.accounts) select.append(new Option(`${a.tenant}: ${a.label}`, a.email));
+  select.classList.remove("hidden");
+  select.addEventListener("change", () => {
+    if (!select.value) return;
+    $("email").value = select.value; $("password").value = demo.password; $("login").requestSubmit();
+  });
+});
+</script>
+</body>
+</html>
