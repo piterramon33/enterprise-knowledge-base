@@ -26,8 +26,10 @@ dependencies = [
 postgres = ["psycopg[binary]>=3.2"]
 # Claude-backed answer synthesis with native citations.
 llm = ["anthropic>=1.0"]
+# The same with Google Gemini (model-typed citations, checked against the sources).
+gemini = ["google-genai>=1"]
 # Tests and `entkb eval` drive the API in-process through Starlette's test client.
-dev = ["pytest>=8.0", "httpx2>=2.0"]
+dev = ["pytest>=8.0", "httpx2>=2.0", "google-genai>=1"]
 
 [project.scripts]
 entkb = "entkb.cli:main"

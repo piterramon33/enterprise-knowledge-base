@@ -5,8 +5,19 @@ from __future__ import annotations
 import math
 from types import SimpleNamespace
 
+import pytest
+
+from entkb.config import Settings
 from entkb.embeddings import HashingEmbedder
-from entkb.generation import NO_ANSWER, ClaudeAnswerer, ContextChunk, ExtractiveAnswerer
+from entkb.generation import (
+    NO_ANSWER,
+    ClaudeAnswerer,
+    ContextChunk,
+    ExtractiveAnswerer,
+    GeminiAnswerer,
+    make_answerer,
+    resolve_markers,
+)
 from entkb.service import chunk_text
 
 from conftest import doc_id
@@ -132,3 +143,92 @@ def test_claude_answerer_handles_refusals_and_skips_the_model_when_nothing_is_re
     assert answerer.answer("q", _chunks()).warnings == ["refusal"]
     assert answerer.answer("q", []).text == NO_ANSWER
     assert len(fake.calls) == 1  # no chunks, no request
+
+
+def test_extractive_citation_numbers_follow_the_citation_list():
+    """Only the second chunk is used, so it is citation 1 - not 2."""
+    answer = ExtractiveAnswerer().answer("meal limit", _chunks())
+    assert answer.used_chunk_ids == ["c2"] and answer.text.endswith("[1]")
+
+
+def test_model_typed_markers_are_checked_and_renumbered():
+    text, used, dropped = resolve_markers("Meals: 65 [2]. Leave: 25 [1, 2]. Other [9].", _chunks())
+    assert text == "Meals: 65 [1]. Leave: 25 [2, 1]. Other."
+    assert used == ["c2", "c1"] and dropped
+
+
+class _FakeGemini:
+    """Stands in for genai.Client(): returns or raises each outcome in turn."""
+
+    def __init__(self, *outcomes):
+        self.calls, self.outcomes = [], list(outcomes)
+        self.models = SimpleNamespace(generate_content=self._generate)
+
+    def _generate(self, **kwargs):
+        self.calls.append(kwargs)
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+
+def _gemini_reply(text, finish="STOP"):
+    return SimpleNamespace(
+        text=text, prompt_feedback=None,
+        candidates=[SimpleNamespace(finish_reason=SimpleNamespace(name=finish))],
+    )
+
+
+def _gemini_error(code):
+    from google.genai import errors
+
+    return errors.APIError(code, {"error": {"message": "simulated", "status": "X"}})
+
+
+def test_gemini_answerer_sends_only_the_chunks_and_maps_citations_back():
+    fake = _FakeGemini(_gemini_reply("The limit is 65 dollars [2]."))
+    answer = GeminiAnswerer(fake).answer("What is the meal limit?", _chunks())
+    assert answer.text == "The limit is 65 dollars [1]."
+    assert answer.used_chunk_ids == ["c2"] and answer.answerer == "gemini" and not answer.warnings
+    (call,) = fake.calls
+    assert call["contents"] == (
+        "Documents:\n\n[1] Handbook\nEmployees get 25 days of paid time off. Laptops are provided."
+        "\n\n[2] Expenses\nThe meal limit is 65 dollars per day."
+        "\n\nQuestion: What is the meal limit?"
+    )
+    assert call["config"].http_options.timeout == 60_000
+
+
+def test_gemini_retries_then_falls_back_to_excerpts():
+    waits = []
+    recovered = _FakeGemini(_gemini_error(503), _gemini_reply("25 days [1]."))
+    assert GeminiAnswerer(recovered, sleep=waits.append).answer("q", _chunks()).text == "25 days [1]."
+    assert waits == [2.0]
+
+    down = _FakeGemini(_gemini_error(429), ConnectionError(), _gemini_error(503))
+    answer = GeminiAnswerer(down, sleep=waits.append).answer("paid time off", _chunks())
+    assert answer.answerer == "extractive" and "unavailable" in answer.warnings[0]
+
+
+def test_gemini_surfaces_bad_credentials_and_handles_refusals():
+    from google.genai import errors
+
+    rejected = _FakeGemini(_gemini_error(400))
+    with pytest.raises(errors.APIError):
+        GeminiAnswerer(rejected).answer("q", _chunks())
+    assert len(rejected.calls) == 1  # not retried
+
+    declined = GeminiAnswerer(_FakeGemini(_gemini_reply(None, "SAFETY")))
+    assert declined.answer("q", _chunks()).warnings == ["refusal"]
+    idle = _FakeGemini()
+    assert GeminiAnswerer(idle).answer("q", []).text == NO_ANSWER and not idle.calls
+
+
+def test_auto_picks_a_provider_from_the_keys_present(monkeypatch):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    settings = Settings(jwt_secret="x" * 64, database_url="sqlite://")
+    assert make_answerer(settings).name == "extractive"
+    monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
+    chosen = make_answerer(settings)
+    assert chosen.name == "gemini" and chosen.model == "gemini-3.5-flash-lite"

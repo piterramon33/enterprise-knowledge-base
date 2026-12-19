@@ -8,7 +8,7 @@ to keep secrets. Several companies (tenants) share one deployment without seeing
 data, and every question, answer source and permission change lands in a tamper-evident audit log.
 
 Stack: Python, FastAPI, Qdrant (payload filters), SQLAlchemy on Postgres or SQLite, JWT, and
-Claude for answers (optional - without an API key it quotes the matching passages instead).
+Claude or Gemini for answers (optional - without an API key it quotes the matching passages instead).
 
 Same question, two people at the same company:
 
@@ -34,7 +34,7 @@ Same question, two people at the same company:
    Gate 2: every hit is re-checked against the database row (the source of truth).
            Removes hits whose tags are stale, deleted documents, superseded content.
               ▼
-          Answerer (Claude or extractive) sees only what survived both gates
+          Answerer (Claude, Gemini or extractive) sees only what survived both gates
               ▼
           Audit row: who, what they asked, which documents were retrieved and cited
 ```
@@ -91,7 +91,17 @@ uv run pytest
 uv run entkb eval          # writes reports/metrics.md and reports/metrics.json
 ```
 
-To use Claude for answers: `uv sync --extra dev --extra llm` and set `ANTHROPIC_API_KEY`.
+To have a model write the answers, install one provider and set its key:
+
+| Provider | Install | Key | Citations |
+|---|---|---|---|
+| Claude | `uv sync --extra dev --extra llm` | `ANTHROPIC_API_KEY` | returned by the API, tied to the exact source passage |
+| Gemini | `uv sync --extra dev --extra gemini` | `GEMINI_API_KEY` | `[n]` markers typed by the model, then checked: a number that matches no supplied document is removed |
+
+With `ENTKB_ANSWERER=auto` (the default) a key in the environment is enough to switch it on, and
+from then on the retrieved passages are sent to that provider. Set `ENTKB_ANSWERER=extractive`
+to keep everything on the machine. If the provider is down or rate limited, the answer falls back
+to quoted passages with a warning.
 
 ## API
 
@@ -186,7 +196,7 @@ Two checks keep the suite honest:
   for, otherwise "return nothing to anyone" would pass.
 
 Other test files cover permission changes (including failed propagation), stale tokens,
-tenancy, audit integrity and tamper detection, and the Claude request shape (with a fake client).
+tenancy, audit integrity and tamper detection, and the Claude and Gemini request shapes (with fake clients).
 
 ## Results
 
@@ -230,8 +240,8 @@ How to read these:
 | `ENTKB_QDRANT_URL` | embedded Qdrant in `~/.entkb/qdrant` | Qdrant server URL |
 | `ENTKB_QDRANT_API_KEY` | - | for a secured Qdrant |
 | `ENTKB_DATA_DIR` | `~/.entkb` | where local data goes |
-| `ENTKB_ANSWERER` | `auto` | `auto`, `extractive` or `claude` |
-| `ENTKB_MODEL` | `claude-opus-5-5` | model for Claude answers |
+| `ENTKB_ANSWERER` | `auto` | `auto`, `extractive`, `claude` or `gemini` |
+| `ENTKB_MODEL` | `claude-opus-5-5` / `gemini-3.5-flash-lite` | model for the chosen provider |
 | `ENTKB_DEMO` | off | serve the demo-account picker; never in production |
 
 `docker-compose.yml` starts Postgres and a Qdrant server (ports bound to localhost; the Postgres
@@ -245,8 +255,10 @@ password must be supplied, there is no default). Install the driver with `--extr
 - **The default embedder is lexical.** It hashes words; it does not understand meaning, so a
   question phrased with different words than the document will miss. It is there to make the
   tests deterministic and offline. Plug a real model in through the `Embedder` protocol.
-- **The Claude answer path has only been exercised with a fake client** (request shape, citation
-  mapping, refusal handling) - no live API call was made.
+- **The Claude and Gemini answer paths have only been exercised with fake clients** (request
+  shape, citation mapping, retries, refusal handling) - no live API call was made.
+- **Gemini citations are weaker evidence than Claude's.** The check proves the cited document
+  exists and was readable by the caller, not that it supports the sentence.
 - **Access is group-based, any-of.** No per-user grants, deny rules or attribute policies.
 - **Trust anchor is the signing key.** Anyone holding it can mint a token for any account. Use
   an asymmetric algorithm and an identity provider's keys if tokens are issued elsewhere.
@@ -263,7 +275,7 @@ src/entkb/
   service.py       ingestion, permission changes, retrieval (gate 2), answers
   security.py      password hashing, JWT, Principal
   audit.py         hash-chained audit log
-  generation.py    Claude and extractive answerers
+  generation.py    Claude, Gemini and extractive answerers
   api.py           FastAPI endpoints
   leakcheck.py     the leak probe and the deliberately broken variants
   evaluate.py      the five measurements

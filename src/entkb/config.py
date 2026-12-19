@@ -34,8 +34,8 @@ class Settings:
     jwt_issuer: str = "entkb"
     jwt_audience: str = "entkb-api"
     token_ttl_minutes: int = 30
-    answerer: str = "auto"  # auto | extractive | claude
-    model: str = "claude-opus-5-5"
+    answerer: str = "auto"  # auto | extractive | claude | gemini
+    model: str | None = None  # None means the chosen provider's default
     top_k: int = 5
     max_top_k: int = 20
     demo: bool = False
@@ -69,6 +69,6 @@ class Settings:
             qdrant_api_key=os.environ.get("ENTKB_QDRANT_API_KEY") or None,
             token_ttl_minutes=int(os.environ.get("ENTKB_TOKEN_TTL_MIN", "30")),
             answerer=os.environ.get("ENTKB_ANSWERER", "auto"),
-            model=os.environ.get("ENTKB_MODEL", "claude-opus-5-5"),
+            model=os.environ.get("ENTKB_MODEL") or None,
             demo=os.environ.get("ENTKB_DEMO", "") == "1",
         )
