@@ -1,5 +1,7 @@
 # Enterprise Knowledge Base with Access Control
 
+[![CI](https://github.com/piterramon33/enterprise-knowledge-base/actions/workflows/ci.yml/badge.svg)](https://github.com/piterramon33/enterprise-knowledge-base/actions/workflows/ci.yml)
+
 A company knowledge base where each person only gets answers built from documents they are
 allowed to read. Permissions are enforced when chunks are retrieved, not by asking the model
 to keep secrets. Several companies (tenants) share one deployment without seeing each other's
@@ -7,6 +9,13 @@ data, and every question, answer source and permission change lands in a tamper-
 
 Stack: Python, FastAPI, Qdrant (payload filters), SQLAlchemy on Postgres or SQLite, JWT, and
 Claude for answers (optional - without an API key it quotes the matching passages instead).
+
+Same question, two people at the same company:
+
+| HR manager (groups `hr-managers`, ...) | Engineer (groups `engineering`, `all-staff`) |
+|---|---|
+| ![The HR manager gets the salary band, cited from Salary Bands 2026](docs/hr-manager-sees-salary-bands.jpg) | ![The engineer gets "I couldn't find anything in the documents available to you"](docs/engineer-gets-nothing.jpg) |
+| Answer built from *Salary Bands 2026*, with the citation. | The restricted document was never retrieved, so there is nothing to answer from - and the reply is the same as for a question with no answer anywhere. |
 
 ## How access is enforced
 
